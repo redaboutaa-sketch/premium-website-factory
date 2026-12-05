@@ -20,6 +20,8 @@ Seuls figurent des résultats de commandes réellement exécutées, avec leur en
 
 **Échecs CI observés puis corrigés** — runs [45417081490](https://github.com/redaboutaa-sketch/premium-website-factory/actions/runs/45417081490) (`fb52529`, documentation seule) et [47520708738](https://github.com/redaboutaa-sketch/premium-website-factory/actions/runs/47520708738) (`7e989fc`, phase A) : `qa:deploy` 17/18, **1 requête sur 987 puis 741** en « fetch failed » pendant la bascule. Cause : le client de charge réutilisait une connexion keep-alive que l'ancien worker fermait au `nginx -s reload` ; la requête n'atteignait aucun worker (aucun statut HTTP). Le test passait jusque-là par chance. Correction du **test**, pas du serveur : une relance unique, seulement pour cette erreur (`UND_ERR_SOCKET`), comptée dans le rapport, comme le fait un navigateur ; statut ≠ 200, connexion refusée ou échec après relance restent des erreurs. Local après correction : 18/18, 442 requêtes, 0 erreur, 1 relance.
 
+**CI observée — run [47521984973](https://github.com/redaboutaa-sketch/premium-website-factory/actions/runs/47521984973) (`589c4bb`) : succès.** validate Node 26.13.1 et 24.22.3 ; recette formulaire 62/62 (Chromium 159, Firefox 159, WebKit 27.2) ; bascule 18/18 (1000 requêtes, 0 erreur, 0 relance pendant la charge) ; Lighthouse : 100 / 100 / 98 / 100 / 97 (TBT ≈ 190 ms sur contact et résultat, variation du runner déjà observée), CLS 0, JS 5,5 Ko ; animation 8/8 sous Chromium 159 verrouillé.
+
 Non vérifié : Firefox et WebKit pour l'animation (CI : Chromium verrouillé seulement) ; aucune mesure terrain. Le rendu animé de la démo A reste à approuver par le propriétaire.
 
 ## Publication attestée — 2026-11-24
