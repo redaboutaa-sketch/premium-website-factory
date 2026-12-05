@@ -159,6 +159,12 @@ const Design = z.strictObject({
   /** Le propriétaire autorise-t-il des illustrations d'ambiance GÉNÉRÉES (jamais présentées comme réelles) ? */
   allowGeneratedIllustrations: z.boolean().default(false),
   /**
+   * Niveau d'animation du site (couche `@engine/motion`) : `none` (défaut, rien
+   * n'est chargé), `subtle` ou `expressive`. Toujours désactivée par
+   * `prefers-reduced-motion` ; le contenu reste visible sans JavaScript.
+   */
+  motion: z.enum(['none', 'subtle', 'expressive']).default('none'),
+  /**
    * Porte G2 en DEUX décisions humaines distinctes :
    *  - `selectedDirection` : choix d'une piste (orientation) ;
    *  - `renderApproval` : approbation du rendu final de cette piste.

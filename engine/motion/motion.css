@@ -1,0 +1,42 @@
+/*
+ * Couche d'animation de l'usine. Injectée par l'intégration dans chaque page
+ * SEULEMENT si design.motion ≠ none ; inerte tant que <html> ne porte pas
+ * data-motion-level. Tout est sous prefers-reduced-motion: no-preference :
+ * en mouvement réduit, rien ne bouge et rien n'est masqué.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Transitions entre pages (navigation MPA, sans script ni ClientRouter). */
+  @view-transition {
+    navigation: auto;
+  }
+
+  :root[data-motion-level='subtle'] {
+    --factory-motion-enter-distance: 12px;
+    --factory-motion-enter-duration: 600ms;
+    --factory-motion-page-duration: 200ms;
+  }
+
+  :root[data-motion-level='expressive'] {
+    --factory-motion-enter-distance: 28px;
+    --factory-motion-enter-duration: 900ms;
+    --factory-motion-page-duration: 320ms;
+  }
+
+  /* Le moment fort de la page : CSS seul, donc sans dépendre du script. */
+  :root[data-motion-level='subtle'] [data-motion='enter'],
+  :root[data-motion-level='expressive'] [data-motion='enter'] {
+    animation: factory-motion-enter var(--factory-motion-enter-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--factory-motion-page-duration, 200ms);
+  }
+}
+
+@keyframes factory-motion-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--factory-motion-enter-distance, 12px));
+  }
+}

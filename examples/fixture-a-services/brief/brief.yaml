@@ -82,6 +82,8 @@ design:
     - Ton sobre et précis ; aucune promesse de gain chiffrée.
   availableResources:
     - Aucune photographie autorisée à ce stade.
+  # Animation sobre : un moment fort (titre d'accueil), une pièce, une liste. Décision de démonstration, rendu à approuver.
+  motion: subtle
   selectedDirection:
     id: a-registre
     decidedBy: propriétaire du dépôt (message du 2026-11-24)

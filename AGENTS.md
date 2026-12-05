@@ -22,6 +22,7 @@ Un template : `engine/` (moteur générique, mis à jour par l'usine) + un site 
 | `npm run qa:recipe -- --release <dir> [--browsers chromium,firefox,webkit]` | recette locale : nginx + PHP-FPM 8.4 en conteneurs, SMTP de capture, parcours navigateur |
 | `npm run qa:perf -- --release <dir> [--runs 3] [--pages /,/contact/]` | Lighthouse 13 (mobile, médiane de 3) sur la release servie par nginx ; budgets perf ≥ 95, JS ≤ 60 Ko, accueil ≤ 1 Mo |
 | `node tests/visual/review.ts --pages …` / `node tests/visual/text-zoom.ts --pages …` | revue outillée (360/390/768/1440) ; texte agrandi à 200 % (après `npm run build`) |
+| `node tests/visual/motion.ts --pages …` | couche d'animation sous la CSP réelle : normal, mouvement réduit, sans JavaScript ; CLS, résidus, contenu masqué (après `npm run build`) |
 
 | `npm run qa:deploy` | recette de bascule : install, bascule sous trafic, rollback, refus d'intégrité, retour automatique (conteneurs) |
 | `npm run factory:assets -- scan` / `-- check [--mode m]` | observe les fichiers du registre d'actifs (écrit `observed`) / applique ses règles |

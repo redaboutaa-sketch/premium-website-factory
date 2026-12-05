@@ -140,4 +140,44 @@ describe('astro build direct', () => {
     expect(after.code, after.log).toBe(0);
     expect(readFileSync(join(after.out, 'index.html'), 'utf8')).toMatch(/og:image" content="http:\/\/localhost:4321\/_astro\/partage-defaut\.[^"]+\.(png|webp)"/);
   });
+
+  it('animation : couche injectée au niveau du brief, script léger, CSP sans unsafe-inline', () => {
+    const r = astroBuild(site('motion-ok'), 'preview');
+    expect(r.code, r.log).toBe(0);
+    const html = readFileSync(join(r.out, 'index.html'), 'utf8');
+    expect(html).toMatch(/<html[^>]*data-motion-level="subtle"/);
+    expect(html).toMatch(/factory-motion-enter/);
+    expect(html).toMatch(/@view-transition\{navigation:auto\}/);
+    expect(html).not.toMatch(/unsafe-inline|unsafe-eval/);
+    const src = /<script type="module" src="(\/_astro\/[^"]+\.js)"/.exec(html)?.[1];
+    expect(src).toBeDefined();
+    const js = readFileSync(join(r.out, src!));
+    expect(js.length).toBeLessThan(16 * 1024); // brut ; ≈ 4,6 Ko compressé observé
+  });
+
+  it('animation « none » : ni style ni script chargés, attribut neutre accepté', () => {
+    const r = astroBuild(site('motion-none', (b) => (b.design.motion = 'none')), 'preview');
+    expect(r.code, r.log).toBe(0);
+    const html = readFileSync(join(r.out, 'index.html'), 'utf8');
+    expect(html).toMatch(/<html[^>]*data-motion-level="none"/);
+    expect(html).not.toMatch(/factory-motion|@view-transition/);
+    expect(html).not.toMatch(/<script type="module" src=/);
+  });
+
+  it('animation demandée mais mise en page non branchée : échec du build', () => {
+    const dir = site('motion-unwired');
+    const layout = join(dir, 'src', 'layouts', 'Site.astro');
+    writeFileSync(layout, readFileSync(layout, 'utf8').replace(' data-motion-level={config.motion}', ''));
+    const r = astroBuild(dir, 'preview');
+    expect(r.code).toBe(1);
+    expect(r.log).toMatch(/Couche d'animation mal branchée/);
+    expect(r.log).toMatch(/doit porter data-motion-level="subtle" \(trouvé : absent\)/);
+  });
+
+  it('niveau d’animation inconnu : brief refusé', () => {
+    const r = astroBuild(site('motion-bad', (b) => (b.design.motion = 'cinematic')), 'preview');
+    expect(r.code).toBe(1);
+    expect(r.log).toMatch(/design\.motion/);
+  });
 });
+

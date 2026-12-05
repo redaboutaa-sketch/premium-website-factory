@@ -61,7 +61,7 @@ const jsonld = JSON.stringify({
   <header class="wrap grid detail-head">
     <p class="note" aria-hidden="true">§ 0{index + 1}</p>
     <div class="main-col">
-      <h1>{c.title}</h1>
+      <h1 data-motion="enter">{c.title}</h1>
       <p class="lead">{c.summary}</p>
       <p class="actions"><a class="button" href={routes.contact[locale]}>{l.cta}</a></p>
     </div>

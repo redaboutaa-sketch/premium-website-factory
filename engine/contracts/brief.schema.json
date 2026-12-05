@@ -390,6 +390,15 @@
           "default": false,
           "type": "boolean"
         },
+        "motion": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "subtle",
+            "expressive"
+          ]
+        },
         "selectedDirection": {
           "default": null,
           "anyOf": [

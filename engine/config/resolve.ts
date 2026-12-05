@@ -40,6 +40,8 @@ export interface ResolvedConfig {
   primaryCta: Brief['market']['primaryCta'];
   offer: { kind: Brief['offer']['kind']; categories: Brief['offer']['categories'] };
   formEnabled: boolean;
+  /** Niveau d'animation (`design.motion`), à porter sur `<html data-motion-level>`. */
+  motion: Brief['design']['motion'];
   publicContactFact: string | null;
   facts: Record<string, PublicFact>;
 }
@@ -83,6 +85,7 @@ export function resolveConfig(brief: Brief, profile: Profile): ResolvedConfig {
     primaryCta: brief.market.primaryCta,
     offer: { kind: brief.offer.kind, categories: brief.offer.categories },
     formEnabled: brief.form.enabled,
+    motion: brief.design.motion,
     publicContactFact: brief.email.publicContactFact ?? null,
     facts: projectFacts(brief, profile.target),
   });

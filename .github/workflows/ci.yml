@@ -98,11 +98,12 @@ jobs:
         run: npm run qa:deploy
       - name: Lighthouse sur la release servie par nginx (médiane de 3, mobile)
         run: npm run qa:perf -- --release "$(ls -d .generated/releases/*/ | head -1)" --pages /,/prestations/diagnostic-achats/,/contact/,/en/services/procurement-review/,/contact/envoye/
-      - name: Revue visuelle outillée et texte agrandi à 200 % (Chromium verrouillé)
+      - name: Revue visuelle outillée, texte agrandi à 200 % et couche d’animation (Chromium verrouillé)
         run: |
           npm run build
           node tests/visual/review.ts --pages /,/prestations/diagnostic-achats/,/contact/,/en/,/en/services/procurement-review/,/contact/envoye/ --out .generated/review
           node tests/visual/text-zoom.ts --pages /,/prestations/diagnostic-achats/,/prestations/panel-fournisseurs/,/prestations/appel-d-offres/,/contact/,/contact/envoye/,/en/,/en/services/procurement-review/,/en/contact/ --out .generated/review/zoom
+          node tests/visual/motion.ts --pages /,/en/,/prestations/diagnostic-achats/,/contact/ --out .generated/review/motion
       - name: Rapports
         if: always()
         # actions/upload-artifact v7.0.2 — SHA relevé par git ls-remote le 2026-11-24

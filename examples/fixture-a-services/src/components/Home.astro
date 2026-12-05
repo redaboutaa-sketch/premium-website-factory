@@ -24,7 +24,7 @@ const duration = (s: (typeof t.services)[number]) => {
     <p class="note" aria-hidden="true">§ 1</p>
     <div class="main-col">
       <p class="kicker">{t.kicker}</p>
-      <h1 id="h-opening">{t.h1.map((l) => ('em' in l ? <span class="line"><em>{l.text}</em></span> : <span class="line">{l.text}</span>))}</h1>
+      <h1 id="h-opening" data-motion="enter">{t.h1.map((l) => ('em' in l ? <span class="line"><em>{l.text}</em></span> : <span class="line">{l.text}</span>))}</h1>
       <p class="lead">{t.lead}</p>
       <p class="actions">
         <a class="button" href={routes.contact[locale]}>{t.cta}</a>
@@ -63,7 +63,7 @@ const duration = (s: (typeof t.services)[number]) => {
   <section id="livrable" class="band" aria-labelledby="h-exhibit">
     <div class="wrap grid section">
       <p class="note" aria-hidden="true">§ 3</p>
-      <div class="wide-col exhibit">
+      <div class="wide-col exhibit" data-motion="reveal">
         <PriorityMatrix locale={locale} />
         <div class="exhibit-text">
           <p class="fictional-tag">{t.exhibitTag}</p>
@@ -77,7 +77,7 @@ const duration = (s: (typeof t.services)[number]) => {
   <section id="methode" class="wrap grid section" aria-labelledby="h-method">
     <p class="note" aria-hidden="true">§ 4</p>
     <h2 id="h-method" class="main-col">{t.methodTitle}</h2>
-    <ol class="wide-col steps">
+    <ol class="wide-col steps" data-motion="stagger">
       {t.steps.map((s, i) => <li><span class="step-n" aria-hidden="true">{roman[i]}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
     </ol>
   </section>

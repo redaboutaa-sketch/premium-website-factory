@@ -21,6 +21,7 @@ import { checkFormContract, FORM_ENDPOINT } from '../form/rules.ts';
 import { checkAssets, loadRegistry, publishable, virtualAssetsModule, type Registry } from '../assets/index.ts';
 import { assetLeaks } from './asset-leaks.ts';
 import { writeCrawlFiles } from './crawl.ts';
+import { motionAttributeProblems } from './motion.ts';
 
 const VIRTUAL_ID = 'virtual:factory/config';
 const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`;
@@ -49,7 +50,7 @@ function factoryIntegration(dir: string, brief: Brief, config: ResolvedConfig, f
   return {
     name: 'premium-website-factory',
     hooks: {
-      'astro:config:setup': ({ command, injectRoute, updateConfig, logger }) => {
+      'astro:config:setup': ({ command, injectRoute, injectScript, updateConfig, logger }) => {
         const mode = modeFor(command, config.target);
         const issues = [...checkRules(brief, mode), ...checkFormContract(brief, form)].filter(
           (i) => i.phase !== 'preview' || mode !== 'draft',
@@ -82,6 +83,15 @@ function factoryIntegration(dir: string, brief: Brief, config: ResolvedConfig, f
             injectRoute({ pattern: `/prototypes/${name}`, entrypoint: join(protoDir, file), prerender: true });
           }
           logger.info('prototypes de direction exposés sous /prototypes/ (hors production)');
+        }
+
+        // Couche d'animation : rien n'est chargé tant que design.motion vaut « none ».
+        if (config.motion !== 'none') {
+          const css = fileURLToPath(new URL('../motion/motion.css', import.meta.url));
+          const client = fileURLToPath(new URL('../motion/index.ts', import.meta.url));
+          injectScript('page-ssr', `import ${JSON.stringify(css)};`);
+          injectScript('page', `import { initMotion } from ${JSON.stringify(client)}; initMotion();`);
+          logger.info(`animation : niveau ${config.motion} (désactivée en mouvement réduit)`);
         }
 
         updateConfig({
@@ -118,6 +128,8 @@ function factoryIntegration(dir: string, brief: Brief, config: ResolvedConfig, f
           );
         }
         logger.info('aucune donnée interne ou retenue dans l’artefact');
+        const motionProblems = motionAttributeProblems(fileURLToPath(outDir), config.motion);
+        if (motionProblems.length) throw new FactoryValidationError(`Couche d'animation mal branchée :\n${motionProblems.map((l) => `  ✗ ${l}`).join('\n')}`);
         if (form) {
           const out = fileURLToPath(outDir);
           const missing = Object.values(form.results)

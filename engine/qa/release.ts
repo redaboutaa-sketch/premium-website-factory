@@ -12,6 +12,7 @@ import type { FormContract } from '../form/contract.ts';
 import { FORM_ENDPOINT } from '../form/rules.ts';
 import { HEADER_CSP } from '../security/headers.ts';
 import { walkFiles } from '../release/files.ts';
+import { MOTION_PACKAGES } from '../motion/packages.ts';
 
 export interface AuditRow {
   id: string;
@@ -109,6 +110,12 @@ export async function auditRelease(
     } else check('php.lint', false, 'PHP CLI absent : lint non exécuté', 'warn');
   } else {
     check('form.absent', !existsSync(join(dir, 'app')), 'app/ présent alors que le formulaire est désactivé');
+  }
+
+  // Licences des bibliothèques incluses dans le JavaScript servi
+  if (ctx.brief.design.motion !== 'none') {
+    const missing = MOTION_PACKAGES.filter((d) => !existsSync(join(dir, 'LICENSES', `${d}.LICENSE`)));
+    check('licenses.motion', missing.length === 0, `licence absente : ${missing.join(', ')}`);
   }
 
   // Configuration nginx générée

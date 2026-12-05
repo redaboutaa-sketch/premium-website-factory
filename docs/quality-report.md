@@ -2,6 +2,24 @@
 
 Seuls figurent des résultats de commandes réellement exécutées, avec leur environnement. « Local » = session de développement (conteneur Linux, Node 26.13.1, PHP CLI 8.3.6, Docker 29.9.3, **Chromium 158 préinstallé, hors révision Playwright**). « CI » = GitHub Actions.
 
+## Skills de design et couche d'animation — 2026-12-05 (ADR 0006, 0007)
+
+| Contrôle | Commande | Environnement | Résultat |
+|---|---|---|---|
+| Copies des skills tiers conformes au verrou | `npm run factory:skills -- --check` | local | Impeccable @ `fd00b34` 16 fichiers, ibelick/skills @ `aa3806d` 4 fichiers ; identiques octet pour octet à l'amont ; Taste Skill v2.5 et v1 refusés (motifs dans le verrou) |
+| Rejets (copie modifiée, fichier non déclaré, exécutable, source hors verrou, référence absente ou refusée) | `vitest run engine/tests/agent-skills.test.ts` | local | 6/6 |
+| Branchement de l'animation (niveau du brief, `none` sans rien charger, layout non branché → échec, niveau inconnu → refus) | `engine/tests/motion.test.ts`, `tests/integration/build.test.ts` | local | 3/3 et 4/4 |
+| Suite complète | `npm test` | local | 15 fichiers, 125 tests |
+| Animation sous la CSP réelle | `node tests/visual/motion.ts --pages /,/en/,/prestations/diagnostic-achats/` | local, Chromium 158 | 6/6 (3 pages × 390/1440) : 0 violation CSP, 5 éléments masqués sous la ligne de flottaison puis révélés sur l'accueil, aucun résidu ni animation en cours, CLS ≤ 0,0032 ; mouvement réduit et sans JavaScript : tout visible |
+| Défaut trouvé par la mesure | même commande | local | script de 73 Ko (moteur complet de Motion) → `motion/mini` : **11,3 Ko bruts, 5,5 Ko transférés** |
+| CLS de l'accueil | sonde de décalage, avec et sans la couche | local | 0,002 présent **avant** la phase B (chargement de police) ; non causé par l'animation |
+| Release A (niveau `subtle`) | `release`, `qa:release` | local | 29 contrôles dont `licenses.motion` ; 4 licences MIT livrées |
+| Recette nginx + PHP-FPM | `qa:recipe` | local (Docker, Chromium 158) | 44/44 |
+| Lighthouse, release servie par nginx | `qa:perf` (médiane de 3, mobile) | local, Lighthouse 13.6.0 | accueil, détail, contact, EN : **perf 100, a11y 100**, LCP ≈ 750 ms (inchangé), TBT 0, CLS 0 (0,002 sur `/en/`), 164 Ko transférés (158 avant) |
+| Revue outillée et texte 200 % | `review.ts`, `text-zoom.ts` | local | réussis sur 4 pages |
+
+Non vérifié : Firefox et WebKit pour l'animation (CI : Chromium verrouillé seulement) ; aucune mesure terrain. Le rendu animé de la démo A reste à approuver par le propriétaire.
+
 ## Publication attestée — 2026-11-24
 **Run [45414963273](https://github.com/redaboutaa-sketch/premium-website-factory/actions/runs/45414963273) (`fc6769f`), `release.yml`, démo A en preview : succès.**
 

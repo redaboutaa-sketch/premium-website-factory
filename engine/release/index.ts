@@ -29,6 +29,7 @@ import { loadFormContract, serverContract } from '../form/index.ts';
 import { checkFormContract, FORM_ENDPOINT } from '../form/rules.ts';
 import { renderFpmPool, renderNginx } from '../generators/nginx.ts';
 import { auditRelease, type AuditRow } from '../qa/release.ts';
+import { MOTION_PACKAGES } from '../motion/packages.ts';
 import { walkFiles } from './files.ts';
 
 export { walkFiles };
@@ -184,6 +185,13 @@ export async function assembleRelease(opts: {
   for (const dep of Object.keys(pkg.devDependencies).filter((d) => d.startsWith('@fontsource'))) {
     const lic = join(ROOT, 'node_modules', dep, 'LICENSE');
     if (existsSync(lic)) cpSync(lic, join(staging, 'LICENSES', `${dep.replace('/', '__')}.LICENSE`));
+  }
+  // Couche d'animation : le code de Motion (MIT) est inclus dans le JavaScript servi.
+  if (brief.design.motion !== 'none') {
+    for (const dep of MOTION_PACKAGES) {
+      const lic = join(ROOT, 'node_modules', dep, 'LICENSE.md');
+      if (existsSync(lic)) cpSync(lic, join(staging, 'LICENSES', `${dep}.LICENSE`));
+    }
   }
 
   // 4 — audit de l'assemblage complet
