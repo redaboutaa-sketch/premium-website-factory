@@ -32,6 +32,8 @@ Le mode de la surface (Impeccable) cadre l'ambition : une page commerciale est �
 ### 2. Construction
 Avant toute modification d'interface, relire le plancher de qualité : `engine/agent/vendor/impeccable/reference/craft-floor.md`. Pendant la construction, appliquer `engine/agent/vendor/ibelick-skills/baseline-ui/SKILL.md` **sauf sa section « Stack »**, transposée en CSS natif (`text-wrap: balance`, `font-variant-numeric: tabular-nums`, `100dvh`…).
 
+Reprendre un modèle d'une bibliothèque de composants (shadcn/ui, Magic UI…) : le réécrire en `.astro` + CSS, sans React, et déclarer sa provenance (source, licence copiée, commit, adaptations) dans `<site>/components/registry.yaml`. Les bibliothèques sous licence restreinte (Commons Clause, propriétaire) sont refusées dans le template et soumises à une décision du propriétaire dans un site client (ADR 0008) : ne jamais remplir cette décision. Vérifier avec `npm run factory:components -- check`.
+
 ### 3. Critique (après un premier rendu complet)
 `engine/agent/vendor/impeccable/reference/critique.md` avec `engine/agent/vendor/impeccable/reference/critique-rubric.md`. Rendre la critique à l'humain avec les captures de l'usine ; ne rien « approuver ».
 

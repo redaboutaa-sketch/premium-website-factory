@@ -6,6 +6,7 @@
  */
 import { parseArgs } from 'node:util';
 import { assetsCmd } from './assets.ts';
+import { componentsCmd } from './components.ts';
 import { doctor } from './doctor.ts';
 import { init } from './init.ts';
 import { qaRelease, release } from './release.ts';
@@ -30,6 +31,7 @@ const HELP = `Premium Website Factory — commandes
   upgrade   --to <v> --from <dir|archive> --sha256 <hex> [--dry-run|--apply]
             met à jour les fichiers gérés sur une branche dédiée ; conflits jamais écrasés
   migrate   [--apply]                             migre le brief du site vers le schéma courant
+  components check [--mode m]                     vérifie la provenance et les licences des composants repris de tiers
   skills    [--check] [--relock]                 vérifie (ou reverrouille) les skills de design tiers
 
 Variables : FACTORY_SITE_DIR (répertoire du site, défaut site/), FACTORY_TARGET (preview|production).
@@ -96,6 +98,8 @@ async function main(): Promise<number> {
       return upgradeCmd({ to: values.to, from: values.from, sha256: values.sha256, apply: values.apply });
     case 'migrate':
       return migrateCmd({ apply: values.apply });
+    case 'components':
+      return componentsCmd(sub, { mode: values.mode });
     case 'skills':
       return skillsCmd({ check: values.check, relock: values.relock });
     case 'schema':

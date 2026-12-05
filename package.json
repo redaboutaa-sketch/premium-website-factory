@@ -28,6 +28,7 @@
     "factory:migrate": "node engine/cli/main.ts migrate",
     "qa:deploy": "node tests/recipe/deploy.ts",
     "factory:skills": "node engine/cli/main.ts skills",
+    "factory:components": "node engine/cli/main.ts components",
     "factory:assets": "node engine/cli/main.ts assets",
     "release:verify": "node engine/cli/main.ts release-verify"
   },

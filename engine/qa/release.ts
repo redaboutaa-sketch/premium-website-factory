@@ -13,6 +13,7 @@ import { FORM_ENDPOINT } from '../form/rules.ts';
 import { HEADER_CSP } from '../security/headers.ts';
 import { walkFiles } from '../release/files.ts';
 import { MOTION_PACKAGES } from '../motion/packages.ts';
+import { type ComponentRegistry, licensedComponents } from '../components/index.ts';
 
 export interface AuditRow {
   id: string;
@@ -33,7 +34,7 @@ const FORBIDDEN_PUBLIC = [
 
 export async function auditRelease(
   dir: string,
-  ctx: { brief: Brief; config: ResolvedConfig; form: FormContract | null; target: Target },
+  ctx: { brief: Brief; config: ResolvedConfig; form: FormContract | null; target: Target; components?: ComponentRegistry },
 ): Promise<AuditRow[]> {
   const rows: AuditRow[] = [];
   const check = (id: string, ok: boolean, detail = '', severity: AuditRow['severity'] = 'block') => rows.push({ id, ok, severity, detail });
@@ -116,6 +117,18 @@ export async function auditRelease(
   if (ctx.brief.design.motion !== 'none') {
     const missing = MOTION_PACKAGES.filter((d) => !existsSync(join(dir, 'LICENSES', `${d}.LICENSE`)));
     check('licenses.motion', missing.length === 0, `licence absente : ${missing.join(', ')}`);
+  }
+
+  // Code d'interface repris de tiers : licence et provenance de chaque composant déclaré.
+  if (ctx.components) {
+    const expected = licensedComponents(ctx.components).map(([id]) => id);
+    const missing = expected.filter((id) => !existsSync(join(dir, 'LICENSES', 'components', `${id}.LICENSE`)));
+    check('licenses.components', missing.length === 0, `licence absente : ${missing.join(', ')}`);
+    if (expected.length) {
+      const listed = existsSync(join(dir, 'LICENSES', 'components', 'provenance.json')) ? (JSON.parse(read('LICENSES/components/provenance.json')) as { id: string }[]).map((c) => c.id) : [];
+      const unlisted = expected.filter((id) => !listed.includes(id));
+      check('components.provenance', unlisted.length === 0, `provenance absente : ${unlisted.join(', ')}`);
+    }
   }
 
   // Configuration nginx générée

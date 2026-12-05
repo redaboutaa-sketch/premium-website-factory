@@ -30,6 +30,7 @@ import { checkFormContract, FORM_ENDPOINT } from '../form/rules.ts';
 import { renderFpmPool, renderNginx } from '../generators/nginx.ts';
 import { auditRelease, type AuditRow } from '../qa/release.ts';
 import { MOTION_PACKAGES } from '../motion/packages.ts';
+import { licensedComponents, loadComponentRegistry } from '../components/index.ts';
 import { walkFiles } from './files.ts';
 
 export { walkFiles };
@@ -194,9 +195,18 @@ export async function assembleRelease(opts: {
     }
   }
 
+  // Composants d'interface repris de tiers : licence et provenance accompagnent la release.
+  const components = licensedComponents(loadComponentRegistry(opts.siteDir));
+  if (components.length) {
+    mkdirSync(join(staging, 'LICENSES', 'components'), { recursive: true });
+    for (const [cid, c] of components) cpSync(join(opts.siteDir, c.source!.licenseFile), join(staging, 'LICENSES', 'components', `${cid}.LICENSE`));
+    const provenance = components.map(([cid, c]) => ({ id: cid, origin: c.origin, project: c.source!.project, url: c.source!.url, commit: c.source!.commit, version: c.source!.version, license: c.source!.license, changes: c.changes }));
+    writeFileSync(join(staging, 'LICENSES', 'components', 'provenance.json'), `${JSON.stringify(provenance, null, 2)}\n`);
+  }
+
   // 4 — audit de l'assemblage complet
   log('· audit de la release assemblée');
-  const audit = await auditRelease(staging, { brief, config, form, target: opts.target });
+  const audit = await auditRelease(staging, { brief, config, form, target: opts.target, components: loadComponentRegistry(opts.siteDir) });
   const blocking = audit.filter((r) => !r.ok && r.severity === 'block');
   if (blocking.length) {
     throw new Error(`audit de la release en échec (assemblage conservé dans ${staging}) :\n${blocking.map((r) => `  ✗ ${r.id} — ${r.detail}`).join('\n')}`);

@@ -26,6 +26,7 @@ Un template : `engine/` (moteur générique, mis à jour par l'usine) + un site 
 
 | `npm run qa:deploy` | recette de bascule : install, bascule sous trafic, rollback, refus d'intégrité, retour automatique (conteneurs) |
 | `npm run factory:assets -- scan` / `-- check [--mode m]` | observe les fichiers du registre d'actifs (écrit `observed`) / applique ses règles |
+| `npm run factory:components -- check [--mode m]` | provenance et licences des composants repris de tiers (`<site>/components/registry.yaml`) ; code restreint refusé dans le template, soumis à décision humaine dans un site client |
 | `npm run factory:manifest [-- --check]` | (re)génère `factory.manifest.json` (fichiers gérés) |
 | `npm run factory:upgrade -- --to <v> --from <dir\|archive> --sha256 <hex> [--dry-run\|--apply]` | mise à jour de l'usine sur une branche dédiée ; conflits jamais écrasés ; `site/` jamais touché |
 | `npm run factory:migrate [-- --apply]` | migre le brief vers le schéma courant (sauvegarde conservée) |
@@ -45,7 +46,7 @@ Variables non secrètes : `FACTORY_SITE_DIR`, `FACTORY_TARGET` (`preview` par d�
 4. Un fait `proposed` n'est jamais promu `confirmed` par un agent. Statut et publication sont des décisions humaines.
 5. Le domaine web ne détermine ni l'expéditeur, ni le destinataire, ni la preview.
 6. Pas de `unsafe-inline` / `unsafe-eval` en CSP ; navigation MPA (pas de `<ClientRouter />`, incompatible avec la CSP native d'Astro).
-7. Aucun actif sans droits établis ; aucune image produit générée ou retouchée de façon trompeuse. Les images passent par `<site>/assets/registry.yaml` ; une approbation (`status: approved`, `decision`) est une décision humaine, jamais prise par un agent.
+7. Aucun actif sans droits établis ; aucune image produit générée ou retouchée de façon trompeuse. Les images passent par `<site>/assets/registry.yaml` ; une approbation (`status: approved`, `decision`) est une décision humaine, jamais prise par un agent. De même pour le code d'interface repris de tiers : provenance et licence dans `<site>/components/registry.yaml`, aucune licence restreinte dans `engine/` ni `examples/`, et dans un site client seulement sur décision humaine (ADR 0008).
 8. Aucune réussite déclarée sans sortie de commande observée ; les vérifications externes restent `pending_external`.
 9. Publication réelle : uniquement sur autorisation explicite pour cette cible et cette version.
 

@@ -3,6 +3,7 @@ import { MODES, type Mode } from '../contracts/brief.ts';
 import { formatIssues } from '../contracts/issues.ts';
 import { checkProductionReadiness } from '../contracts/rules.ts';
 import { loadBrief, siteDir } from '../config/load.ts';
+import { checkComponents, loadComponentRegistry } from '../components/index.ts';
 
 export async function validate(opts: { mode?: string; production?: boolean }): Promise<number> {
   const mode = (opts.mode ?? 'draft') as Mode;
@@ -18,6 +19,11 @@ export async function validate(opts: { mode?: string; production?: boolean }): P
     return 1;
   }
   console.log(`✓ brief valide (${where}, mode ${mode})`);
+  const components = checkComponents(loadComponentRegistry(dir), dir, mode);
+  if (components.length) {
+    console.error(`✗ provenance des composants refusée (${where}, mode ${mode}) :${formatIssues(components)}\n`);
+    return 1;
+  }
   if (opts.production) {
     const readiness = checkProductionReadiness(result.brief);
     if (readiness.length) {

@@ -1,0 +1,19 @@
+# Provenance des composants — Ostral Conseil (démonstration fictive).
+# Tous les composants de la démo sont écrits pour le site : aucun code de
+# tiers. Les déclarer « original » n'est pas obligatoire ; c'est fait ici pour
+# montrer le format. Un composant repris ou adapté (shadcn/ui, Magic UI…)
+# déclare sa source, sa licence (texte copié dans components/licenses/), le
+# commit repris et ses adaptations — voir docs/adr/0008-composants-tiers.md.
+# Ce site fait partie du template : une licence restreinte y est refusée.
+schemaVersion: 1
+components:
+  matrice-priorisation:
+    files: [src/components/PriorityMatrix.astro]
+    origin: original
+  pages-du-site:
+    files:
+      - src/components/Home.astro
+      - src/components/ServiceDetail.astro
+      - src/components/ContactPage.astro
+      - src/components/Result.astro
+    origin: original

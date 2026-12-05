@@ -19,6 +19,7 @@ import { findLeaks } from './leaks.ts';
 import { loadFormContract, serverContract, type FormContract } from '../form/index.ts';
 import { checkFormContract, FORM_ENDPOINT } from '../form/rules.ts';
 import { checkAssets, loadRegistry, publishable, virtualAssetsModule, type Registry } from '../assets/index.ts';
+import { checkComponents, loadComponentRegistry } from '../components/index.ts';
 import { assetLeaks } from './asset-leaks.ts';
 import { writeCrawlFiles } from './crawl.ts';
 import { motionAttributeProblems } from './motion.ts';
@@ -69,6 +70,9 @@ function factoryIntegration(dir: string, brief: Brief, config: ResolvedConfig, f
         if (blocking.length) throw new FactoryValidationError(`Registre d'actifs refusé :${formatIssues(blocking)}\n`);
         for (const i of assetIssues.filter((x) => !blocking.includes(x))) logger.warn(`actif non publiable — ${i.path} : ${i.message}`);
         publishableIds = publishable(registry, assetIssues);
+        // Provenance du code d'interface repris de tiers : toute anomalie bloque.
+        const componentIssues = checkComponents(loadComponentRegistry(dir), dir, mode);
+        if (componentIssues.length) throw new FactoryValidationError(`Provenance des composants refusée :${formatIssues(componentIssues)}\n`);
         logger.info(`actifs publiables : ${publishableIds.length} / ${Object.keys(registry.assets).length}`);
         // Les images passent par le registre : aucune image déposée directement dans public/.
         const pub = join(dir, 'public');

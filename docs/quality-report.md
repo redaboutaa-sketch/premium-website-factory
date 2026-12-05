@@ -2,6 +2,15 @@
 
 Seuls figurent des résultats de commandes réellement exécutées, avec leur environnement. « Local » = session de développement (conteneur Linux, Node 26.13.1, PHP CLI 8.3.6, Docker 29.9.3, **Chromium 158 préinstallé, hors révision Playwright**). « CI » = GitHub Actions.
 
+## Provenance des composants tiers — 2026-12-05 (ADR 0008)
+Observé localement (Node 26.13.1, PHP 8.3.6, Composer présent) :
+- `npm test` : 16 fichiers, **135/135** (dont `engine/tests/components.test.ts` 9/9 et le test de release « composants repris de tiers »).
+- `npm run check` (démo A) : schéma, skills, `astro check` 0 erreur, `tsc` du moteur.
+- `npm run factory:components -- check --mode release` : démo A conforme (2 entrées `original`) ; démo B et gabarit de départ : aucun registre, conformes.
+- Release de test avec un composant adapté (MIT) : `LICENSES/components/<id>.LICENSE` et `provenance.json` livrés, `qa:release` 0 ; licence retirée → audit `licenses.components` en échec ; trace de source restreinte non déclarée → build refusé (`component.undeclared-restricted`).
+- Limite : détection par nom (URL, projet, commentaire) ; du code recopié sans aucune mention n'est pas détectable.
+- Démo A : numéros du « registre des prestations » qui se coupaient en « 0 / 2 » à 1440 px — corrigé (`1d6afbd`), vérifié par `motion.ts` (4/4), `text-zoom.ts`, `review.ts`.
+
 ## Skills de design et couche d'animation — 2026-12-05 (ADR 0006, 0007)
 
 | Contrôle | Commande | Environnement | Résultat |

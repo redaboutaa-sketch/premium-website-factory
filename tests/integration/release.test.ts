@@ -4,7 +4,7 @@
  * FACTORY_REQUIRE_PHP=1, comme en CI).
  */
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -75,6 +75,32 @@ describe.skipIf(!tools)('release assemblée', () => {
     const ids = r.audit.map((x) => x.id);
     expect(ids).toEqual(expect.arrayContaining(['seo.home-indexable', 'seo.sitemap', 'seo.sitemap-excludes-noindex', 'seo.robots-txt', 'public.no-prototypes']));
     expect(r.audit.filter((x) => !x.ok)).toEqual([]);
+  });
+
+  it('composants repris de tiers : licence et provenance dans la release ; code restreint non déclaré → build refusé', async () => {
+    const dir = join(OUT, 'site-components');
+    cpSync(SITE_A, dir, { recursive: true, filter: (src) => !src.includes('/design/captures') });
+    mkdirSync(join(dir, 'components', 'licenses'), { recursive: true });
+    writeFileSync(join(dir, 'components', 'licenses', 'exemple-mit.LICENSE'), 'MIT License (texte de test)');
+    writeFileSync(join(dir, 'src', 'components', 'Disclosure.astro'), '<details><summary><slot name="summary" /></summary><slot /></details>');
+    const registry = { schemaVersion: 1, components: { disclosure: { files: ['src/components/Disclosure.astro'], origin: 'adapted', source: { project: 'Exemple', url: 'https://example.org/ui', commit: 'c'.repeat(40), license: 'MIT', licenseFile: 'components/licenses/exemple-mit.LICENSE', retrieved: '2026-12-05' }, changes: 'Réécrit en Astro.' } } };
+    writeFileSync(join(dir, 'components', 'registry.yaml'), stringify(registry));
+    const r = await assembleRelease({ siteDir: dir, target: 'preview', outBase: join(OUT, 'components'), profile, log: quiet });
+    expect(readFileSync(join(r.dir, 'LICENSES', 'components', 'disclosure.LICENSE'), 'utf8')).toContain('MIT');
+    expect(JSON.parse(readFileSync(join(r.dir, 'LICENSES', 'components', 'provenance.json'), 'utf8'))).toEqual([expect.objectContaining({ id: 'disclosure', license: 'MIT', commit: 'c'.repeat(40) })]);
+    expect(r.audit.find((x) => x.id === 'licenses.components')?.ok).toBe(true);
+    expect(qa(r.dir, dir).status).toBe(0);
+    // Licence retirée après coup : l'audit le voit.
+    const copy = join(OUT, 'components-copy');
+    cpSync(r.dir, copy, { recursive: true });
+    rmSync(join(copy, 'LICENSES', 'components', 'disclosure.LICENSE'));
+    const loaded = await loadBrief(dir, 'preview');
+    if (!loaded.brief) throw new Error('brief');
+    const rows = await auditRelease(copy, { brief: loaded.brief, config: resolveConfig(loaded.brief, { target: 'preview', localPreviewOrigin: profile.localPreviewOrigin }), form: loadFormContract(dir), target: 'preview', components: parse(stringify(registry)) });
+    expect(rows.filter((x) => !x.ok).map((x) => x.id)).toEqual(['licenses.components']);
+    // Code d'origine restreinte, non déclaré : le build lui-même refuse.
+    writeFileSync(join(dir, 'src', 'components', 'Shiny.astro'), '<!-- adapté de reactbits.dev/text-animations/shiny-text -->\n<span>x</span>');
+    await expect(assembleRelease({ siteDir: dir, target: 'preview', outBase: join(OUT, 'components-bad'), profile, log: quiet })).rejects.toThrow(/component\.undeclared-restricted/);
   });
 
   it('B : release sans formulaire → aucun PHP, aucun app/', async () => {

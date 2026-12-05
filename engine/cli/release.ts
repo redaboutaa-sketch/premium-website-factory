@@ -5,6 +5,7 @@ import { loadBrief, siteDir } from '../config/load.ts';
 import { resolveConfig, type Target } from '../config/resolve.ts';
 import { loadFormContract } from '../form/index.ts';
 import { auditRelease } from '../qa/release.ts';
+import { loadComponentRegistry } from '../components/index.ts';
 import { assembleRelease, checksums, type ProfileOptions } from '../release/index.ts';
 
 const DEFAULT_OUT = '.generated/releases';
@@ -68,6 +69,7 @@ export async function qaRelease(opts: { release?: string }): Promise<number> {
     config: resolveConfig(loaded.brief, { target: manifest.target, localPreviewOrigin: manifest.origin }),
     form: loadFormContract(siteDir()),
     target: manifest.target,
+    components: loadComponentRegistry(siteDir()),
   });
   for (const r of rows.filter((x) => !x.ok)) console.log(`  ${r.severity === 'block' ? '✗' : '!'} ${r.id} — ${r.detail}`);
   const blocking = rows.filter((r) => !r.ok && r.severity === 'block').length;
