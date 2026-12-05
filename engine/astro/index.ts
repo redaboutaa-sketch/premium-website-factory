@@ -20,6 +20,7 @@ import { loadFormContract, serverContract, type FormContract } from '../form/ind
 import { checkFormContract, FORM_ENDPOINT } from '../form/rules.ts';
 import { checkAssets, loadRegistry, publishable, virtualAssetsModule, type Registry } from '../assets/index.ts';
 import { checkComponents, loadComponentRegistry } from '../components/index.ts';
+import { JS_BUDGET_BYTES, pageJsWeights } from './js-budget.ts';
 import { assetLeaks } from './asset-leaks.ts';
 import { writeCrawlFiles } from './crawl.ts';
 import { motionAttributeProblems } from './motion.ts';
@@ -134,6 +135,12 @@ function factoryIntegration(dir: string, brief: Brief, config: ResolvedConfig, f
         logger.info('aucune donnée interne ou retenue dans l’artefact');
         const motionProblems = motionAttributeProblems(fileURLToPath(outDir), config.motion);
         if (motionProblems.length) throw new FactoryValidationError(`Couche d'animation mal branchée :\n${motionProblems.map((l) => `  ✗ ${l}`).join('\n')}`);
+        // Budget JavaScript par page (estimation gzip ; la mesure servie reste qa:perf).
+        const weights = pageJsWeights(fileURLToPath(outDir));
+        const over = weights.filter((w) => w.bytes > JS_BUDGET_BYTES);
+        if (over.length) throw new FactoryValidationError(`Budget JavaScript dépassé (${JS_BUDGET_BYTES / 1024} Ko gzip par page) :\n${over.map((w) => `  ✗ /${w.page} : ${(w.bytes / 1024).toFixed(1)} Ko — ${w.files.join(', ')}`).join('\n')}`);
+        const heaviest = weights.reduce((a, w) => (w.bytes > a.bytes ? w : a), { page: '-', bytes: 0, files: [] as string[] });
+        logger.info(heaviest.bytes ? `budget JavaScript respecté : au plus ${(heaviest.bytes / 1024).toFixed(1)} Ko gzip par page (/${heaviest.page}), plafond ${JS_BUDGET_BYTES / 1024} Ko` : 'aucun JavaScript servi');
         if (form) {
           const out = fileURLToPath(outDir);
           const missing = Object.values(form.results)

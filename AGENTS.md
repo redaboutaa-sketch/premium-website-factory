@@ -13,7 +13,7 @@ Un template : `engine/` (moteur générique, mis à jour par l'usine) + un site 
 | `npm run factory:validate -- --mode draft\|preview\|release [--production]` | valide le brief, erreurs groupées |
 | `npm run factory:doctor` | diagnostic d'environnement, sans afficher de secret |
 | `npm run factory:schema [-- --check]` | régénère/vérifie `engine/contracts/brief.schema.json` |
-| `npm run dev` / `npm run build` | Astro ; la validation du brief s'exécute aussi sur `astro build` direct |
+| `npm run dev` / `npm run build` | Astro ; la validation du brief s'exécute aussi sur `astro build` direct ; le build refuse une page au-delà de 60 Ko de JavaScript gzip (ADR 0009) |
 | `npm run check` | schéma à jour + `astro check` + `tsc` du moteur |
 | `npm test` | Vitest : contrats, rejets, frontières, builds réels |
 | `npm run shots:prototype` | captures des prototypes sous la CSP de l'artefact (après `npm run build`) |

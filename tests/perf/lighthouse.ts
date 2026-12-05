@@ -21,6 +21,7 @@ import { chromium } from '@playwright/test';
 import * as chromeLauncher from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 import { IMAGES } from '../recipe/images.ts';
+import { JS_BUDGET_BYTES } from '../../engine/astro/js-budget.ts';
 
 const { values } = parseArgs({ options: { release: { type: 'string' }, runs: { type: 'string', default: '3' }, pages: { type: 'string', default: '/,/prestations/diagnostic-achats/,/contact/,/en/' } } });
 if (!values.release) throw new Error('--release <répertoire> requis');
@@ -28,7 +29,7 @@ const releaseDir = resolve(values.release);
 const id = basename(releaseDir);
 const archive = `${releaseDir}.tar.gz`;
 const RUNS = Number(values.runs);
-const BUDGET = { performance: 0.95, jsBytes: 60 * 1024, homeBytes: 1024 * 1024 };
+const BUDGET = { performance: 0.95, jsBytes: JS_BUDGET_BYTES, homeBytes: 1024 * 1024 };
 const BASE = 'http://127.0.0.1:8088';
 
 const expected = readFileSync(`${archive}.sha256`, 'utf8').split(' ')[0];

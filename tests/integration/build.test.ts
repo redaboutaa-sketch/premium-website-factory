@@ -8,6 +8,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { parse, stringify } from 'yaml';
+import { randomBytes } from 'node:crypto';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const WORK = join(ROOT, '.generated', 'test-sites');
@@ -172,6 +173,19 @@ describe('astro build direct', () => {
     expect(r.code).toBe(1);
     expect(r.log).toMatch(/Couche d'animation mal branchée/);
     expect(r.log).toMatch(/doit porter data-motion-level="subtle" \(trouvé : absent\)/);
+  });
+
+  it('budget JavaScript : respecté et annoncé ; page trop lourde → build refusé', () => {
+    const ok = astroBuild(site('js-budget-ok'), 'preview');
+    expect(ok.code, ok.log).toBe(0);
+    expect(ok.log).toMatch(/budget JavaScript respecté : au plus \d+\.\d Ko gzip par page/);
+    const heavy = `---\n---\n<html lang="fr" data-motion-level="subtle"><body><p>x</p><script>import { blob } from '../heavy.js'; document.body.dataset.n = String(blob.length);</script></body></html>\n`;
+    const dir = site('js-budget-over', undefined, ['lourde.astro', heavy]);
+    writeFileSync(join(dir, 'src', 'heavy.js'), `export const blob = ${JSON.stringify(randomBytes(96 * 1024).toString('base64'))};\n`);
+    const r = astroBuild(dir, 'preview');
+    expect(r.code).toBe(1);
+    expect(r.log, r.log.slice(-1500)).toMatch(/Budget JavaScript dépassé \(60 Ko gzip par page\)/);
+    expect(r.log).toMatch(/✗ \/lourde\/index\.html : \d+\.\d Ko/);
   });
 
   it('niveau d’animation inconnu : brief refusé', () => {

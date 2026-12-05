@@ -2,6 +2,11 @@
 
 Seuls figurent des résultats de commandes réellement exécutées, avec leur environnement. « Local » = session de développement (conteneur Linux, Node 26.13.1, PHP CLI 8.3.6, Docker 29.9.3, **Chromium 158 préinstallé, hors révision Playwright**). « CI » = GitHub Actions.
 
+## Îlots interactifs et budget JavaScript — 2026-12-05 (ADR 0009)
+- Expérience hors dépôt (Astro 7.4.13) : îlots React 19.3.1 et Preact 11.2.0 hydratés sous la CSP réelle, **0 violation**, `client:load`/`client:visible` fonctionnels, rendu serveur visible sans JavaScript.
+- Poids de l'accueil : React **74,5 Ko** gzip (build refusé par le nouveau contrôle), Preact **14,4 Ko**. Décision : aucun îlot dans le moteur ; Preact seulement sur besoin client documenté.
+- Contrôle de build `engine/astro/js-budget.ts` (60 Ko gzip par page, partagé avec `qa:perf`) : démo A au plus 5,9 Ko (`/contact/`), démo B aucun JavaScript.
+
 ## Provenance des composants tiers — 2026-12-05 (ADR 0008)
 Observé localement (Node 26.13.1, PHP 8.3.6, Composer présent) :
 - `npm test` : 16 fichiers, **135/135** (dont `engine/tests/components.test.ts` 9/9 et le test de release « composants repris de tiers »).
