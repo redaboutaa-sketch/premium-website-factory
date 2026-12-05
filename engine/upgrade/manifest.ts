@@ -33,6 +33,7 @@ export const MANAGED = [
   '.gitignore',
   'AGENTS.md',
   'CLAUDE.md',
+  '.claude/skills/factory-design/',
 ];
 /** Jamais gérés, même s'ils correspondent à un motif. */
 const NEVER = [/^site\//, /(^|\/)\.env/, /\.local\.php$/];

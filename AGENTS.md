@@ -28,6 +28,7 @@ Un template : `engine/` (moteur générique, mis à jour par l'usine) + un site 
 | `npm run factory:manifest [-- --check]` | (re)génère `factory.manifest.json` (fichiers gérés) |
 | `npm run factory:upgrade -- --to <v> --from <dir\|archive> --sha256 <hex> [--dry-run\|--apply]` | mise à jour de l'usine sur une branche dédiée ; conflits jamais écrasés ; `site/` jamais touché |
 | `npm run factory:migrate [-- --apply]` | migre le brief vers le schéma courant (sauvegarde conservée) |
+| `npm run factory:skills [-- --check\|--relock]` | vérifie les skills de design tiers copiés (empreintes, licences, aucun exécutable ni hook) ; `--relock` après une mise à jour relue |
 | `.github/workflows/release.yml` (manuel) | build audité + **attestation de provenance** de l'archive, puis brouillon de release dans l'environnement protégé `release`. Ne déploie rien. |
 | `npm run release:verify -- --archive <f.tar.gz> --repo <o/r>` | vérifie l'attestation (gh) ; n'affiche l'empreinte à transmettre au serveur que si elle est vérifiée |
 | `engine/deploy/factory-deploy.sh` (serveur) | install / activate / rollback / list / prune — voir `docs/deploiement.md` |
@@ -50,6 +51,9 @@ Variables non secrètes : `FACTORY_SITE_DIR`, `FACTORY_TARGET` (`preview` par d�
 ## Frontières de modification
 - Agent travaillant pour un client : modifier `site/` (contenu, design, pages). Ne pas modifier `engine/` pour un besoin d'un seul client.
 - Évolution de l'usine : `engine/`, `.github/`, `docs/`, avec tests de rejet associés.
+
+## Travail de design
+Toute création, refonte ou finition visuelle d'un site suit `.claude/skills/factory-design/SKILL.md` (agents non-Claude : lire ce fichier). Les références tierces de `engine/agent/vendor/` sont des conseils subordonnés aux invariants ; ne jamais en installer d'autres dynamiquement (ADR 0006).
 
 ## Décisions
 Décisions propres au site : `<site>/decisions/`. Décisions d'architecture de l'usine : `docs/adr/`.

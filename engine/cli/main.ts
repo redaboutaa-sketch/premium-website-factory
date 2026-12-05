@@ -11,6 +11,7 @@ import { init } from './init.ts';
 import { qaRelease, release } from './release.ts';
 import { manifestCmd, migrateCmd, upgradeCmd } from './upgrade.ts';
 import { schema } from './schema.ts';
+import { skillsCmd } from './skills.ts';
 import { verifyCmd } from './verify.ts';
 import { validate } from './validate.ts';
 
@@ -29,6 +30,7 @@ const HELP = `Premium Website Factory — commandes
   upgrade   --to <v> --from <dir|archive> --sha256 <hex> [--dry-run|--apply]
             met à jour les fichiers gérés sur une branche dédiée ; conflits jamais écrasés
   migrate   [--apply]                             migre le brief du site vers le schéma courant
+  skills    [--check] [--relock]                 vérifie (ou reverrouille) les skills de design tiers
 
 Variables : FACTORY_SITE_DIR (répertoire du site, défaut site/), FACTORY_TARGET (preview|production).
 Utilisation via npm : npm run factory:validate -- --mode release`;
@@ -59,6 +61,7 @@ const { values } = parseArgs({
     archive: { type: 'string' },
     repo: { type: 'string' },
     apply: { type: 'boolean', default: false },
+    relock: { type: 'boolean', default: false },
   },
   strict: true,
 });
@@ -93,6 +96,8 @@ async function main(): Promise<number> {
       return upgradeCmd({ to: values.to, from: values.from, sha256: values.sha256, apply: values.apply });
     case 'migrate':
       return migrateCmd({ apply: values.apply });
+    case 'skills':
+      return skillsCmd({ check: values.check, relock: values.relock });
     case 'schema':
       return schema({ check: values.check });
     default:

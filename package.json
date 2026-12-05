@@ -15,7 +15,7 @@
     "factory:schema": "node engine/cli/main.ts schema",
     "dev": "astro dev",
     "preview": "astro preview",
-    "check": "node engine/cli/main.ts schema --check && astro check && tsc -p tsconfig.engine.json",
+    "check": "node engine/cli/main.ts schema --check && node engine/cli/main.ts skills --check && astro check && tsc -p tsconfig.engine.json",
     "test": "vitest run",
     "build": "node engine/cli/main.ts validate --mode preview && astro build",
     "shots:prototype": "node tests/prototype/capture.ts",
@@ -27,6 +27,7 @@
     "factory:upgrade": "node engine/cli/main.ts upgrade",
     "factory:migrate": "node engine/cli/main.ts migrate",
     "qa:deploy": "node tests/recipe/deploy.ts",
+    "factory:skills": "node engine/cli/main.ts skills",
     "factory:assets": "node engine/cli/main.ts assets",
     "release:verify": "node engine/cli/main.ts release-verify"
   },
