@@ -83,12 +83,29 @@ const RELOAD = 'nginx -t 2>/dev/null && nginx -s reload';
  * de même UNE fois, et on compte ces relances dans le rapport.
  */
 let keepAliveRetries = 0;
+let loadKeepAliveRetries = 0;
+const causeCode = (e: unknown) => (e as { cause?: { code?: string } }).cause?.code;
 const fetchRetry: typeof fetch = async (input, init) => {
   try {
     return await fetch(input, init);
   } catch (e) {
-    if ((e as { cause?: { code?: string } }).cause?.code !== 'UND_ERR_SOCKET') throw e;
+    if (causeCode(e) !== 'UND_ERR_SOCKET') throw e;
     keepAliveRetries++;
+    return fetch(input, init);
+  }
+};
+/**
+ * Même règle pendant le test de charge, comptée à part : UNE relance, et
+ * seulement si la connexion keep-alive réutilisée a été fermée par l'autre
+ * côté (la requête n'a atteint aucun worker). Tout le reste reste une erreur :
+ * statut HTTP ≠ 200, connexion refusée (vraie coupure), échec après relance.
+ */
+const fetchLoad: typeof fetch = async (input, init) => {
+  try {
+    return await fetch(input, init);
+  } catch (e) {
+    if (causeCode(e) !== 'UND_ERR_SOCKET') throw e;
+    loadKeepAliveRetries++;
     return fetch(input, init);
   }
 };
@@ -131,12 +148,12 @@ try {
     while (!stop) {
       for (const p of ['/', '/prestations/diagnostic-achats/']) {
         try {
-          const res = await fetch(`${BASE}${p}`);
+          const res = await fetchLoad(`${BASE}${p}`);
           requests++;
           if (res.status !== 200) errors.push(`${p} ${res.status}`);
           await res.arrayBuffer();
         } catch (e) {
-          errors.push(`${p} ${String(e)}`);
+          errors.push(`${p} ${String(e)}${causeCode(e) ? ` (${causeCode(e)})` : ''}`);
         }
       }
     }
@@ -147,7 +164,7 @@ try {
   stop = true;
   await load;
   check('install v2 + bascule sous trafic', r.status === 0, r.stderr.trim());
-  check('aucune erreur HTTP pendant la bascule', errors.length === 0 && requests > 20, `${requests} requêtes, ${errors.length} erreur(s) ${errors.slice(0, 3).join(' ')}`);
+  check('aucune erreur HTTP ni coupure pendant la bascule', errors.length === 0 && requests > 20, `${requests} requêtes, ${errors.length} erreur(s), ${loadKeepAliveRetries} relance(s) keep-alive ${errors.slice(0, 3).join(' ')}`);
   check('v2 servie (pages)', (await marker()) === 'v2');
   check('v2 servie (PHP, sans redémarrage PHP-FPM)', (await phpErrors()) === 'contrat-v2');
 
@@ -189,8 +206,8 @@ try {
 }
 const out = join(ROOT, '.generated', 'reports', 'deploy-recipe.json');
 mkdirSync(join(ROOT, '.generated', 'reports'), { recursive: true });
-writeFileSync(out, `${JSON.stringify({ date: new Date().toISOString(), images: IMAGES, releases: rel, keepAliveRetriesOutsideLoadTest: keepAliveRetries, checks: report }, null, 2)}\n`);
-console.log(`  relances keep-alive (hors test de charge, qui n'en fait aucune) : ${keepAliveRetries}`);
+writeFileSync(out, `${JSON.stringify({ date: new Date().toISOString(), images: IMAGES, releases: rel, keepAliveRetriesOutsideLoadTest: keepAliveRetries, keepAliveRetriesDuringLoadTest: loadKeepAliveRetries, checks: report }, null, 2)}\n`);
+console.log(`  relances keep-alive : ${loadKeepAliveRetries} pendant le test de charge, ${keepAliveRetries} hors charge (connexion inactive fermée par nginx -s reload ; un navigateur rejoue de même)`);
 const ko = report.filter((x) => !x.ok).length;
 console.log(`\n  ${report.length - ko}/${report.length} contrôles réussis${failed ? ' — RECETTE INTERROMPUE' : ''} · rapport : ${out}`);
 process.exit(failed || ko ? 1 : 0);

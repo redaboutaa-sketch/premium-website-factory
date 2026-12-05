@@ -195,7 +195,7 @@
     "tests/integration/verify.test.ts": "ef171beeb503a691ee27467acf3e7405d0d8613bfb1951f8844c64b5ad2c866d",
     "tests/perf/lighthouse.ts": "f7f86b8688e1468fd7978730be706aa8e3efc1513ffd0bba5878340889a512ec",
     "tests/prototype/capture.ts": "30bdba5c1e9e13474b21018f6fadc106feb02b2cdeaa8378dc3e8cd4ea81a925",
-    "tests/recipe/deploy.ts": "8db3ccfabd2a34b4d1c1006db3b9ebffff68fda61a890c23c1445a0a4fe68d01",
+    "tests/recipe/deploy.ts": "2be85ab2e41b9d1703b87e28243dbbf4f1a7067e6b5cc27ec87a7d1fbf197e6f",
     "tests/recipe/images.ts": "79f2bf318c43817ffd8a0fc9ae829ccb82b43bad8e998130413a0c415dee3085",
     "tests/recipe/nginx-php.ts": "41e696b360fd1261cad5375880db8b5968e3567939feda13ea033f84845d2d39",
     "tests/recipe/profile.json": "c7b4fb8f54672d2a9cfbd1c1abaab35af042d65dcba5c091712abd7046a50dbe",

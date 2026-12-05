@@ -18,6 +18,8 @@ Seuls figurent des résultats de commandes réellement exécutées, avec leur en
 | Lighthouse, release servie par nginx | `qa:perf` (médiane de 3, mobile) | local, Lighthouse 13.6.0 | accueil, détail, contact, EN : **perf 100, a11y 100**, LCP ≈ 750 ms (inchangé), TBT 0, CLS 0 (0,002 sur `/en/`), 164 Ko transférés (158 avant) |
 | Revue outillée et texte 200 % | `review.ts`, `text-zoom.ts` | local | réussis sur 4 pages |
 
+**Échecs CI observés puis corrigés** — runs [45417081490](https://github.com/redaboutaa-sketch/premium-website-factory/actions/runs/45417081490) (`fb52529`, documentation seule) et [47520708738](https://github.com/redaboutaa-sketch/premium-website-factory/actions/runs/47520708738) (`7e989fc`, phase A) : `qa:deploy` 17/18, **1 requête sur 987 puis 741** en « fetch failed » pendant la bascule. Cause : le client de charge réutilisait une connexion keep-alive que l'ancien worker fermait au `nginx -s reload` ; la requête n'atteignait aucun worker (aucun statut HTTP). Le test passait jusque-là par chance. Correction du **test**, pas du serveur : une relance unique, seulement pour cette erreur (`UND_ERR_SOCKET`), comptée dans le rapport, comme le fait un navigateur ; statut ≠ 200, connexion refusée ou échec après relance restent des erreurs. Local après correction : 18/18, 442 requêtes, 0 erreur, 1 relance.
+
 Non vérifié : Firefox et WebKit pour l'animation (CI : Chromium verrouillé seulement) ; aucune mesure terrain. Le rendu animé de la démo A reste à approuver par le propriétaire.
 
 ## Publication attestée — 2026-11-24
